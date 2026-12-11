@@ -86,7 +86,7 @@ function getCellText(cell) {
 }
 
 function parseSheetPeriod(sheetName) {
-  const match = normalizeWhitespace(sheetName).match(/ЖУРНАЛ\s+ПИТАНИЯ\s+ЗА\s+(\d{1,2})\s+(\d{4})/i);
+  const match = normalizeWhitespace(sheetName).match(/ЖУРНАЛ\s+ПИТАНИЯ\s+ЗА\s+(\d{1,2})(?:\s+|\s*[.-]\s*)(\d{4})(?!\d)/i);
   if (!match) {
     return null;
   }
