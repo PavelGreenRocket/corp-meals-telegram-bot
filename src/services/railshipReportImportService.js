@@ -202,6 +202,21 @@ async function parseRailshipReportFile(filePath) {
     const department = departmentColumn ? getCellText(row.getCell(departmentColumn)) : "";
     const city = cityColumn ? getCellText(row.getCell(cityColumn)) : "";
     const declaredDays = parseDeclaredDays(row.getCell(daysColumn));
+    // Totals can be merged across the number, name and personnel-number cells.
+    // ExcelJS exposes the master cell's text through each merged cell.
+    const nameLabel = normalizeHeader(fullName);
+    const numberLabel = normalizeHeader(personnelNumber);
+    const firstLabel = normalizeHeader(getCellText(row.getCell(1)));
+    const isTotalsRow =
+      (nameLabel === "ИТОГО" || (!nameLabel && firstLabel === "ИТОГО")) &&
+      (!numberLabel ||
+        (numberLabel === "ИТОГО" &&
+          employeeNumberColumn &&
+          row.getCell(employeeNumberColumn).master.address === row.getCell(employeeColumn).master.address));
+    if (isTotalsRow) {
+      continue;
+    }
+
     const hasAnyIdentity = Boolean(fullName || personnelNumber);
 
     if (!hasAnyIdentity) {
